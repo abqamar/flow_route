@@ -1,6 +1,6 @@
+import 'package:flow_route/flow_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flowroute/flowroute.dart';
 
 void main() {
   tearDown(FlowNav.reset);
@@ -8,19 +8,9 @@ void main() {
     for (final direction in TextDirection.values) {
       testWidgets('push/pop ${effect.name} $direction', (tester) async {
         await tester.pumpWidget(MaterialApp(
-          builder: (context, child) =>
-              Directionality(textDirection: direction, child: child!),
+          builder: (context, child) => Directionality(textDirection: direction, child: child!),
           onGenerateRoute: FlowNav.routes([
-            FlowPage(
-                name: '/',
-                transition: FlowTransition.none,
-                page: () => Builder(
-                    builder: (context) => Scaffold(
-                        body: TextButton(
-                            onPressed: () => FlowNav.to(context,
-                                const Scaffold(body: Text('destination')),
-                                transition: effect),
-                            child: const Text('open'))))),
+            FlowPage(name: '/', transition: FlowTransition.none, page: () => Builder(builder: (context) => Scaffold(body: TextButton(onPressed: () => FlowNav.to(context, const Scaffold(body: Text('destination')), transition: effect), child: const Text('open'))))),
           ]),
         ));
         await tester.tap(find.text('open'));
@@ -45,20 +35,10 @@ void main() {
   });
   test('configuration and durations', () {
     FlowNav.configure(const FlowConfig(duration: Duration(seconds: 1)));
-    expect(FlowRoute<void>(page: const SizedBox()).transitionDuration,
-        const Duration(seconds: 1));
-    expect(
-        FlowRoute<void>(page: const SizedBox(), transition: FlowTransition.none)
-            .transitionDuration,
-        Duration.zero);
-    expect(
-        FlowRoute<void>(page: const SizedBox(), reducedMotion: true)
-            .reverseTransitionDuration,
-        Duration.zero);
-    expect(
-        () => FlowNav.configure(
-            const FlowConfig(duration: Duration(milliseconds: -1))),
-        throwsArgumentError);
+    expect(FlowRoute<void>(page: const SizedBox()).transitionDuration, const Duration(seconds: 1));
+    expect(FlowRoute<void>(page: const SizedBox(), transition: FlowTransition.none).transitionDuration, Duration.zero);
+    expect(FlowRoute<void>(page: const SizedBox(), reducedMotion: true).reverseTransitionDuration, Duration.zero);
+    expect(() => FlowNav.configure(const FlowConfig(duration: Duration(milliseconds: -1))), throwsArgumentError);
     expect(() => const FlowEffect().fade(from: 2), throwsRangeError);
   });
   testWidgets('named route arguments and return value', (tester) async {
@@ -72,18 +52,10 @@ void main() {
               builder: (context) => Scaffold(
                   body: TextButton(
                       onPressed: () async {
-                        result.value = await FlowNav.toNamed<String>(
-                            context, '/detail',
-                            arguments: 'abc');
+                        result.value = await FlowNav.toNamed<String>(context, '/detail', arguments: 'abc');
                       },
                       child: const Text('open'))))),
-      FlowPage<String>.builder(
-          name: '/detail',
-          builder: (settings) => Builder(
-              builder: (context) => Scaffold(
-                  body: TextButton(
-                      onPressed: () => FlowNav.back(context, 'done'),
-                      child: Text(settings.arguments! as String))))),
+      FlowPage<String>.builder(name: '/detail', builder: (settings) => Builder(builder: (context) => Scaffold(body: TextButton(onPressed: () => FlowNav.back(context, 'done'), child: Text(settings.arguments! as String))))),
     ])));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -99,14 +71,7 @@ void main() {
                     onPressed: () => FlowNav.to(
                           context,
                           const Scaffold(body: Text('custom')),
-                          config: FlowConfig(
-                              curve: Curves.elasticOut,
-                              effect: const FlowEffect()
-                                  .fade()
-                                  .slide(distance: .2)
-                                  .scale()
-                                  .rotate()
-                                  .blur()),
+                          config: FlowConfig(curve: Curves.elasticOut, effect: const FlowEffect().fade().slide(distance: .2).scale().rotate().blur()),
                         ),
                     child: const Text('open'))))));
     await tester.tap(find.text('open'));
@@ -121,28 +86,21 @@ void main() {
   testWidgets('reduced motion route uses zero duration', (tester) async {
     late FlowRoute<void> route;
     await tester.pumpWidget(MaterialApp(
-        builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: child!),
+        builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),
         home: Builder(builder: (context) {
           route = FlowNav.route<void>(context, const SizedBox());
           return const SizedBox();
         })));
     expect(route.transitionDuration, Duration.zero);
   });
-  testWidgets('declarative page with stable key updates content',
-      (tester) async {
+  testWidgets('declarative page with stable key updates content', (tester) async {
     final text = ValueNotifier('before');
     addTearDown(text.dispose);
     await tester.pumpWidget(MaterialApp(
         home: ValueListenableBuilder<String>(
             valueListenable: text,
             builder: (context, value, _) => Navigator(
-                  pages: [
-                    FlowRoutePage<void>(
-                        key: const ValueKey('page'),
-                        child: Scaffold(body: Text(value)))
-                  ],
+                  pages: [FlowRoutePage<void>(key: const ValueKey('page'), child: Scaffold(body: Text(value)))],
                   onDidRemovePage: (_) {},
                 ))));
     await tester.pumpAndSettle();
@@ -160,24 +118,12 @@ void main() {
   });
   testWidgets('bounce honours the configured curve', (tester) async {
     Future<double> scaleAt(Curve curve) async {
-      await tester.pumpWidget(MaterialApp(
-          key: UniqueKey(),
-          home: Builder(
-              builder: (context) => TextButton(
-                  onPressed: () => FlowNav.to(context, const Text('dest'),
-                      config: FlowConfig(
-                          transition: FlowTransition.bounce,
-                          curve: curve,
-                          duration: const Duration(seconds: 1))),
-                  child: const Text('open')))));
+      await tester
+          .pumpWidget(MaterialApp(key: UniqueKey(), home: Builder(builder: (context) => TextButton(onPressed: () => FlowNav.to(context, const Text('dest'), config: FlowConfig(transition: FlowTransition.bounce, curve: curve, duration: const Duration(seconds: 1))), child: const Text('open')))));
       await tester.tap(find.text('open'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
-      final scale = find
-          .ancestor(of: find.text('dest'), matching: find.byType(Transform))
-          .evaluate()
-          .map((e) => (e.widget as Transform).transform.storage[0])
-          .reduce((a, b) => a < b ? a : b);
+      final scale = find.ancestor(of: find.text('dest'), matching: find.byType(Transform)).evaluate().map((e) => (e.widget as Transform).transform.storage[0]).reduce((a, b) => a < b ? a : b);
       await tester.pumpAndSettle();
       return scale;
     }
@@ -187,20 +133,8 @@ void main() {
     expect(fast, isNot(closeTo(slow, .001)));
   });
   testWidgets('new effect operators build and settle', (tester) async {
-    final effect = const FlowEffect()
-        .skew()
-        .flip()
-        .translate(dy: 20)
-        .reveal(kind: FlowReveal.diamond)
-        .spring()
-        .dim()
-        .interval(.2, .8, const FlowEffect().fade());
-    await tester.pumpWidget(MaterialApp(
-        home: Builder(
-            builder: (context) => TextButton(
-                onPressed: () =>
-                    FlowNav.to(context, const Text('dest'), effect: effect),
-                child: const Text('open')))));
+    final effect = const FlowEffect().skew().flip().translate(dy: 20).reveal(kind: FlowReveal.diamond).spring().dim().interval(.2, .8, const FlowEffect().fade());
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => TextButton(onPressed: () => FlowNav.to(context, const Text('dest'), effect: effect), child: const Text('open')))));
     await tester.tap(find.text('open'));
     await tester.pump();
     for (var i = 0; i < 8; i++) {
@@ -209,26 +143,18 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('dest'), findsOneWidget);
-    expect(() => const FlowEffect().interval(.8, .2, const FlowEffect()),
-        throwsArgumentError);
+    expect(() => const FlowEffect().interval(.8, .2, const FlowEffect()), throwsArgumentError);
     expect(() => const FlowEffect().spring(from: 0), throwsArgumentError);
   });
   for (final sheet in [false, true]) {
-    testWidgets(
-        '${sheet ? 'bottomSheet' : 'dialog'} returns a result and dismisses',
-        (tester) async {
+    testWidgets('${sheet ? 'bottomSheet' : 'dialog'} returns a result and dismisses', (tester) async {
       String? result;
       await tester.pumpWidget(MaterialApp(
           home: Builder(
               builder: (context) => TextButton(
                   onPressed: () async {
-                    final content = Builder(
-                        builder: (context) => TextButton(
-                            onPressed: () => FlowNav.back(context, 'ok'),
-                            child: const Text('content')));
-                    result = await (sheet
-                        ? FlowNav.bottomSheet<String>(context, content)
-                        : FlowNav.dialog<String>(context, content));
+                    final content = Builder(builder: (context) => TextButton(onPressed: () => FlowNav.back(context, 'ok'), child: const Text('content')));
+                    result = await (sheet ? FlowNav.bottomSheet<String>(context, content) : FlowNav.dialog<String>(context, content));
                   },
                   child: const Text('open')))));
       await tester.tap(find.text('open'));
@@ -243,28 +169,15 @@ void main() {
     });
   }
   testWidgets('dialog barrier tap dismisses', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-        home: Builder(
-            builder: (context) => TextButton(
-                onPressed: () => FlowNav.dialog<void>(
-                    context,
-                    const SizedBox(
-                        width: 50, height: 50, child: Text('content'))),
-                child: const Text('open')))));
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) => TextButton(onPressed: () => FlowNav.dialog<void>(context, const SizedBox(width: 50, height: 50, child: Text('content'))), child: const Text('open')))));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(find.text('content'), findsNothing);
   });
-  testWidgets('stagger reveals every child; reduced motion is immediate',
-      (tester) async {
-    Widget app({bool reduced = false}) => MaterialApp(
-        builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-            child: child!),
-        home: const Scaffold(
-            body: FlowStagger(children: [Text('a'), Text('b'), Text('c')])));
+  testWidgets('stagger reveals every child; reduced motion is immediate', (tester) async {
+    Widget app({bool reduced = false}) => MaterialApp(builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: reduced), child: child!), home: const Scaffold(body: FlowStagger(children: [Text('a'), Text('b'), Text('c')])));
     await tester.pumpWidget(app());
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.takeException(), isNull);
@@ -273,16 +186,12 @@ void main() {
     await tester.pumpWidget(Container());
     await tester.pumpWidget(app(reduced: true));
     expect(find.text('a'), findsOneWidget);
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: FlowStagger(children: [Text('solo')]))));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: FlowStagger(children: [Text('solo')]))));
     await tester.pumpAndSettle();
     expect(find.text('solo'), findsOneWidget);
   });
   testWidgets('switcher swaps children', (tester) async {
-    Widget app(String key) => MaterialApp(
-        home: FlowSwitcher(
-            transition: FlowTransition.slideScale,
-            child: Text(key, key: ValueKey(key))));
+    Widget app(String key) => MaterialApp(home: FlowSwitcher(transition: FlowTransition.slideScale, child: Text(key, key: ValueKey(key))));
     await tester.pumpWidget(app('one'));
     await tester.pumpWidget(app('two'));
     await tester.pump(const Duration(milliseconds: 100));
