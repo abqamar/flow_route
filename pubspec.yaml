@@ -1,0 +1,14 @@
+name: flow_route
+description: Composable animated Flutter routes, 63 animated presets, dialogs, bottom sheets, staggered widgets, named navigation and declarative routing without external runtime dependencies.
+version: 1.0.0-dev.2
+homepage: https://github.com/abqamar/flow_route
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

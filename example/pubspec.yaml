@@ -1,0 +1,13 @@
+name: flow_route_example
+description: Interactive gallery for Flow Route.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flow_route:
+    path: ../
+flutter:
+  uses-material-design: true
